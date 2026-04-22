@@ -1,0 +1,63 @@
+RipplPredict - Proprietary License
+
+Copyright (c) 2026 Gaurav Singh Thakur. All rights reserved.
+
+This repository is published on GitHub for viewing, evaluation, and
+portfolio purposes. It is NOT open source.
+
+1. Permitted use
+
+   You may read, browse, and reference this source code. You may link
+   to the repository and quote short excerpts for discussion, review,
+   or academic commentary, provided you credit the author.
+
+2. Prohibited use
+
+   Without the prior written permission of the author, you may NOT:
+
+   a. copy, fork for reuse, clone-and-republish, or mirror any part of
+      this repository beyond GitHub's normal view-only caching;
+   b. modify this code or create derivative works;
+   c. merge, include, or redistribute this code (in source or compiled
+      form) as part of any other project, product, library, service,
+      package, or dataset, whether commercial or non-commercial;
+   d. use this code, its trained models, or its generated outputs to
+      train, fine-tune, or evaluate another model;
+   e. deploy this software or any substantive portion of it on a server,
+      in a container, or behind an API;
+   f. sell, sublicense, rent, or lease this code in any form.
+
+3. Requesting permission
+
+   For any use outside clause (1), contact the author. Written permission
+   may be granted at the author's discretion, with terms negotiated on a
+   case-by-case basis.
+
+4. Third-party content
+
+   This project depends on third-party open-source libraries (listed in
+   requirements.txt). Those libraries are governed by their own licenses,
+   which are not modified by this license and are not included in the
+   scope of this license's restrictions.
+
+   The dataset used for training (UCI Online News Popularity, Fernandes,
+   Vinagre & Cortez, 2015) belongs to its authors and the UCI Machine
+   Learning Repository; its use is governed by the UCI terms, not this
+   license.
+
+5. No warranty
+
+   THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+   IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES, OR
+   OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE,
+   ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE
+   OR OTHER DEALINGS IN THE SOFTWARE.
+
+6. Enforcement
+
+   Unauthorised use of this code is a breach of copyright and may
+   additionally breach applicable laws of the jurisdiction in which it
+   occurs. The author reserves the right to pursue any and all remedies
+   available in law and in equity.

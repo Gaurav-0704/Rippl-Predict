@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# UCI CSV + generated exports. Rebuild with ripplpredict.download_data
+# and ripplpredict.export.
+data/OnlineNewsPopularity.csv
+data/OnlineNewsPopularity.zip
+data/OnlineNewsPopularity/
+data/tableau_dataset.csv
+data/tableau_dataset.hyper
+
+# Trained model artefacts. Rebuild with `python -m ripplpredict.train`.
+models/*.joblib
+models/feature_stats.json
+models/metrics.json
+models/embedding.json
+models/global_importance.json
+
+# Stray cache directories
+pytest-cache-files-*/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment
+.env
+.env.*
+
+# Secrets - never commit
+secrets.json
+credentials.json

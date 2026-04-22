@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RipplPredict: Predict</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<style>
+  :root {
+    --bg: #0a0d14;
+    --panel: #141823;
+    --panel-2: #1a1f2d;
+    --text: #e6e9ef;
+    --muted: #7a849a;
+    --accent: #5b8def;
+    --accent-2: #8b5cf6;
+    --good: #34d399;
+    --bad: #f87171;
+    --border: #222836;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); line-height: 1.5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  nav {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(10, 13, 20, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  nav h1 { margin: 0; font-size: 16px; font-weight: 600;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  nav .links a {
+    color: var(--muted); text-decoration: none; margin-left: 22px;
+    font-size: 13px; transition: color 0.15s;
+  }
+  nav .links a:hover, nav .links a.active { color: var(--text); }
+
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 32px; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 18px; }
+  .tab {
+    padding: 10px 18px; background: var(--panel); color: var(--muted);
+    border: 1px solid var(--border); border-radius: 8px 8px 0 0;
+    cursor: pointer; font-size: 13px; transition: background 0.15s, color 0.15s;
+  }
+  .tab.active { background: var(--panel-2); color: var(--text); border-bottom-color: var(--panel-2); }
+
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px;
+  }
+  .panel h2 {
+    margin: 0 0 14px; font-size: 13px; font-weight: 600;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .url-form {
+    display: flex; gap: 8px; margin-bottom: 8px;
+  }
+  .url-form input {
+    flex: 1; padding: 10px 12px; background: var(--panel-2);
+    color: var(--text); border: 1px solid var(--border); border-radius: 6px;
+    font-size: 14px;
+  }
+  .url-form input:focus { outline: none; border-color: var(--accent); }
+
+  .section-title {
+    font-size: 11px; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.08em; margin: 18px 0 8px; padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-title:first-child { margin-top: 0; }
+
+  .field { display: flex; justify-content: space-between; align-items: center;
+           gap: 12px; margin-bottom: 10px; }
+  .field label { flex: 1; font-size: 13px; }
+  .field .hint { color: var(--muted); font-size: 11px; display: block; margin-top: 2px; }
+  .field input {
+    width: 120px; padding: 6px 8px; background: var(--panel-2);
+    color: var(--text); border: 1px solid var(--border); border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, monospace; font-size: 13px;
+  }
+  .field input:focus { outline: none; border-color: var(--accent); }
+
+  .buttons { display: flex; gap: 10px; margin-top: 18px; }
+  button {
+    padding: 10px 18px; border: 0; border-radius: 6px;
+    font-size: 14px; font-weight: 500; cursor: pointer; transition: opacity 0.15s;
+  }
+  button:hover:not(:disabled) { opacity: 0.88; }
+  button:disabled { opacity: 0.5; cursor: wait; }
+  button.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: white;
+  }
+  button.secondary {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+  }
+
+  .result { min-height: 200px; }
+  .result .empty { color: var(--muted); font-size: 14px; text-align: center; padding: 40px 0; }
+  .result .card {
+    background: var(--panel-2); border-radius: 8px; padding: 16px; margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 11px; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.08em; margin: 0 0 8px;
+  }
+  .big-num { font-size: 34px; font-weight: 600;
+             font-family: ui-monospace, SFMono-Regular, monospace; }
+  .pill {
+    display: inline-block; padding: 4px 12px; border-radius: 999px;
+    font-size: 13px; font-weight: 500; margin-top: 6px;
+  }
+  .pill.good { background: rgba(52, 211, 153, 0.15); color: var(--good); }
+  .pill.bad  { background: rgba(248, 113, 113, 0.15); color: var(--bad); }
+  .prob-bar {
+    margin-top: 10px; height: 8px; background: var(--panel);
+    border-radius: 4px; overflow: hidden;
+  }
+  .prob-bar > div {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width 0.4s ease;
+  }
+  .note { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  .error {
+    background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.3);
+    color: var(--bad); padding: 10px 12px; border-radius: 6px; font-size: 13px;
+  }
+  .meta {
+    background: rgba(91, 141, 239, 0.08); border: 1px solid rgba(91, 141, 239, 0.25);
+    padding: 10px 12px; border-radius: 6px; font-size: 12px; color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .meta b { color: var(--text); }
+  #shap-chart { width: 100%; height: 340px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <h1>RipplPredict: Predict</h1>
+  <div class="links">
+    <a href="/">Dashboard</a>
+    <a href="/predict" class="active">Predict</a>
+    <a href="/tableau">Tableau</a>
+    <a href="/docs">API</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <div class="tabs">
+    <div class="tab active" data-tab="url">From article URL</div>
+    <div class="tab" data-tab="form">From features</div>
+  </div>
+
+  <main>
+    <section class="panel">
+      <!-- URL tab -->
+      <div id="tab-url">
+        <h2>Article URL</h2>
+        <p class="note" style="margin-top:-6px; margin-bottom:14px;">
+          Paste any article URL. The server fetches the page, reads the
+          text and metadata, runs sentiment analysis, and feeds the
+          resulting features into the model. Fields that can only come
+          from Mashable's private history (keyword popularity, self-
+          reference counts, LDA topics) default to the training mean.
+        </p>
+        <div class="url-form">
+          <input type="url" id="url-input" placeholder="https://mashable.com/article/..." />
+          <button class="primary" id="predict-url-btn">Predict</button>
+        </div>
+        <div class="note">
+          Example:
+          <a href="#" id="example-url" style="color:var(--accent)">https://mashable.com/archive/</a>
+        </div>
+      </div>
+
+      <!-- Form tab -->
+      <div id="tab-form" style="display:none;">
+        <h2>Article features</h2>
+        <p class="note" style="margin-top:-6px; margin-bottom:16px;">
+          Only the most predictive features are shown. Anything you leave
+          blank uses the training-set mean.
+        </p>
+
+        <div class="section-title">Content structure</div>
+        <div id="content-fields"></div>
+
+        <div class="section-title">Keywords &amp; references</div>
+        <div id="keyword-fields"></div>
+
+        <div class="section-title">Timing &amp; channel</div>
+        <div id="timing-fields"></div>
+
+        <div class="section-title">Sentiment</div>
+        <div id="sentiment-fields"></div>
+
+        <div class="buttons">
+          <button class="primary" id="predict-btn">Predict popularity</button>
+          <button class="secondary" id="reset-btn">Reset</button>
+          <button class="secondary" id="example-btn">Load example</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel result" id="result">
+      <h2>Prediction</h2>
+      <div class="empty">Pick a tab, fill it in, and hit <b>Predict</b>.</div>
+    </section>
+  </main>
+</div>
+
+<script>
+const FIELD_GROUPS = {
+  "content-fields": [
+    { name: "n_tokens_title", label: "Title length (words)", hint: "e.g. 10" },
+    { name: "n_tokens_content", label: "Article length (words)", hint: "e.g. 600" },
+    { name: "num_hrefs", label: "Number of links", hint: "e.g. 10" },
+    { name: "num_imgs", label: "Number of images", hint: "e.g. 4" },
+    { name: "num_videos", label: "Number of videos", hint: "e.g. 1" },
+  ],
+  "keyword-fields": [
+    { name: "num_keywords", label: "Keyword count", hint: "1 to 10" },
+    { name: "kw_avg_avg", label: "Avg keyword popularity", hint: "e.g. 3200" },
+    { name: "self_reference_avg_sharess", label: "Self-ref avg shares", hint: "e.g. 5000" },
+  ],
+  "timing-fields": [
+    { name: "is_weekend", label: "Posted on weekend?", hint: "0 or 1" },
+    { name: "data_channel_is_tech", label: "Channel: Tech", hint: "0 or 1" },
+    { name: "data_channel_is_entertainment", label: "Channel: Entertainment", hint: "0 or 1" },
+    { name: "data_channel_is_socmed", label: "Channel: Social media", hint: "0 or 1" },
+    { name: "data_channel_is_world", label: "Channel: World", hint: "0 or 1" },
+  ],
+  "sentiment-fields": [
+    { name: "global_subjectivity", label: "Subjectivity (0–1)", hint: "e.g. 0.45" },
+    { name: "global_sentiment_polarity", label: "Sentiment polarity (-1 to 1)", hint: "e.g. 0.1" },
+    { name: "title_sentiment_polarity", label: "Title sentiment (-1 to 1)", hint: "e.g. 0.0" },
+  ],
+};
+
+const EXAMPLE = {
+  n_tokens_title: 10, n_tokens_content: 700, num_hrefs: 12, num_imgs: 3,
+  num_videos: 0, num_keywords: 7, kw_avg_avg: 3200,
+  self_reference_avg_sharess: 6000, is_weekend: 0,
+  data_channel_is_tech: 1, data_channel_is_entertainment: 0,
+  data_channel_is_socmed: 0, data_channel_is_world: 0,
+  global_subjectivity: 0.45, global_sentiment_polarity: 0.12,
+  title_sentiment_polarity: 0.05,
+};
+
+function renderFields() {
+  for (const [groupId, fields] of Object.entries(FIELD_GROUPS)) {
+    const container = document.getElementById(groupId);
+    container.innerHTML = "";
+    for (const f of fields) {
+      const row = document.createElement("div");
+      row.className = "field";
+      row.innerHTML = `<label>${f.label}<span class="hint">${f.hint}</span></label>
+        <input type="number" step="any" name="${f.name}" placeholder="—" />`;
+      container.appendChild(row);
+    }
+  }
+}
+function collectFeatures() {
+  const out = {};
+  document.querySelectorAll("input[type=number]").forEach((inp) => {
+    if (inp.value !== "" && !isNaN(parseFloat(inp.value))) out[inp.name] = parseFloat(inp.value);
+  });
+  return out;
+}
+function loadExample() {
+  document.querySelectorAll("input[type=number]").forEach((inp) => {
+    if (EXAMPLE[inp.name] !== undefined) inp.value = EXAMPLE[inp.name];
+  });
+}
+function resetFields() {
+  document.querySelectorAll("input[type=number]").forEach((inp) => (inp.value = ""));
+  renderResult(null);
+}
+
+function renderShap(explanation, container) {
+  if (!explanation || !explanation.attributions || !window.Plotly) return;
+  const atts = explanation.attributions.slice().reverse();
+  const trace = {
+    type: "bar", orientation: "h",
+    x: atts.map(a => a.shap), y: atts.map(a => a.feature),
+    marker: { color: atts.map(a => a.shap > 0 ? "#34d399" : "#f87171") },
+    text: atts.map(a => `value=${a.value.toFixed(2)}`),
+    hovertemplate: "%{y}<br>SHAP=%{x:.4f}<br>%{text}<extra></extra>",
+  };
+  const layout = {
+    paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+    font: { color: "#e6e9ef", size: 11 },
+    margin: { l: 170, r: 20, t: 10, b: 40 },
+    xaxis: { title: "SHAP contribution", gridcolor: "#222836", zerolinecolor: "#555" },
+    yaxis: { gridcolor: "#222836" },
+  };
+  Plotly.newPlot(container, [trace], layout,
+    { responsive: true, displaylogo: false, displayModeBar: false });
+}
+
+function renderResult(data, error, sourceMeta) {
+  const el = document.getElementById("result");
+  if (error) {
+    el.innerHTML = `<h2>Prediction</h2><div class="error">${error}</div>`;
+    return;
+  }
+  if (!data) {
+    el.innerHTML = `<h2>Prediction</h2>
+      <div class="empty">Pick a tab, fill it in, and hit <b>Predict</b>.</div>`;
+    return;
+  }
+  const shares = data.regression.predicted_shares.toLocaleString();
+  const prob = (data.classification.popular_probability * 100).toFixed(1);
+  const popular = data.classification.popular;
+  const hasShap = data.explanation && data.explanation.attributions?.length;
+  const src = data.source || sourceMeta;
+
+  el.innerHTML = `
+    <h2>Prediction</h2>
+    ${src?.title ? `<div class="meta">
+        Scraped: <b>${src.title}</b><br>
+        ${src.word_count} words · keywords: ${src.keywords || "—"}
+      </div>` : ""}
+    <div class="card">
+      <p class="card-title">Predicted shares</p>
+      <div class="big-num">${shares}</div>
+      <div class="note">log₁₊ₚ output = ${data.regression.log_shares}</div>
+    </div>
+    <div class="card">
+      <p class="card-title">Popularity classifier (threshold: ${data.classification.threshold.toLocaleString()} shares)</p>
+      <span class="pill ${popular ? "good" : "bad"}">
+        ${popular ? "✓ Likely popular" : "✗ Unlikely popular"}
+      </span>
+      <div class="prob-bar"><div style="width:${prob}%"></div></div>
+      <div class="note">P(popular) = ${prob}%</div>
+    </div>
+    ${hasShap ? `
+      <div class="card">
+        <p class="card-title">Top SHAP contributions</p>
+        <div id="shap-chart"></div>
+        <div class="note">Green pushes toward popular, red pushes away.</div>
+      </div>` : ""}
+    <div class="note">
+      ${data.feature_count} features used; ${data.used_defaults_for.length} defaulted to training mean.
+    </div>
+  `;
+  if (hasShap) renderShap(data.explanation, "shap-chart");
+}
+
+async function predictFeatures() {
+  const features = collectFeatures();
+  try {
+    const res = await fetch("/predict", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ features, explain: true }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: res.statusText }));
+      renderResult(null, err.detail || "Request failed");
+      return;
+    }
+    renderResult(await res.json());
+  } catch (e) { renderResult(null, e.message); }
+}
+
+async function predictFromUrl() {
+  const url = document.getElementById("url-input").value.trim();
+  if (!url) { renderResult(null, "Please paste a URL first."); return; }
+  const btn = document.getElementById("predict-url-btn");
+  btn.disabled = true; btn.textContent = "Scraping…";
+  try {
+    const res = await fetch("/predict/url", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url, explain: true }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: res.statusText }));
+      renderResult(null, err.detail || "Request failed");
+      return;
+    }
+    renderResult(await res.json());
+  } catch (e) { renderResult(null, e.message); }
+  finally { btn.disabled = false; btn.textContent = "Predict"; }
+}
+
+function switchTab(name) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+  document.getElementById("tab-url").style.display  = name === "url" ? "" : "none";
+  document.getElementById("tab-form").style.display = name === "form" ? "" : "none";
+}
+
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => switchTab(t.dataset.tab)));
+document.getElementById("predict-btn").addEventListener("click", predictFeatures);
+document.getElementById("predict-url-btn").addEventListener("click", predictFromUrl);
+document.getElementById("reset-btn").addEventListener("click", resetFields);
+document.getElementById("example-btn").addEventListener("click", loadExample);
+document.getElementById("example-url").addEventListener("click", (e) => {
+  e.preventDefault();
+  document.getElementById("url-input").value =
+    "https://en.wikipedia.org/wiki/Online_news_popularity";
+});
+renderFields();
+
+// Deep-link support: visiting /predict?example=1 loads the example feature
+// set and runs a prediction immediately. /predict?url=<...> pre-fills and
+// fires the URL scraper. Both come from the dashboard's "try it" CTAs.
+(function deepLink() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("example") === "1") {
+    switchTab("form");
+    loadExample();
+    setTimeout(predictFeatures, 50);
+  } else if (params.get("url")) {
+    switchTab("url");
+    document.getElementById("url-input").value = params.get("url");
+    setTimeout(predictFromUrl, 50);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+[project]
+name = "ripplpredict"
+version = "1.0.0"
+description = "Article popularity prediction with SHAP, 3D PCA, and Tableau export."
+authors = [{ name = "Gaurav Singh Thakur" }]
+requires-python = ">=3.10"
+license = { text = "Proprietary - See LICENSE" }
+readme = "README.md"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

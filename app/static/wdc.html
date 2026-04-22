@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RipplPredict: Connect Tableau</title>
+<meta http-equiv="Cache-Control" content="no-store" />
+<script src="https://connectors.tableau.com/libs/tableauwdc-2.3.latest.js"
+        type="text/javascript"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0d14;
+    --panel: #141823;
+    --panel-2: #1a1f2d;
+    --text: #e6e9ef;
+    --muted: #7a849a;
+    --accent: #5b8def;
+    --accent-2: #8b5cf6;
+    --good: #34d399;
+    --warn: #fbbf24;
+    --border: #222836;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.55;
+  }
+  nav {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(10, 13, 20, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  nav h1 {
+    margin: 0; font-size: 16px; font-weight: 600;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  nav .links a {
+    color: var(--muted); text-decoration: none; margin-left: 22px; font-size: 13px;
+  }
+  nav .links a:hover, nav .links a.active { color: var(--text); }
+
+  .wrap { max-width: 960px; margin: 0 auto; padding: 36px 32px 60px; }
+  h2 { font-size: 22px; margin: 0 0 12px; }
+  .lead { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+
+  .path {
+    display: grid; grid-template-columns: 44px 1fr; gap: 16px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 24px 26px; margin-bottom: 18px;
+    position: relative; overflow: hidden;
+  }
+  .path.recommended {
+    border-color: rgba(91, 141, 239, 0.5);
+    box-shadow: 0 0 0 1px rgba(91, 141, 239, 0.3), 0 18px 40px -18px rgba(91, 141, 239, 0.25);
+  }
+  .badge-reco {
+    position: absolute; top: 18px; right: 18px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: white; font-size: 11px; font-weight: 600;
+    padding: 3px 10px; border-radius: 999px; letter-spacing: 0.04em;
+  }
+  .num {
+    font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums;
+    background: var(--panel-2); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; color: var(--muted);
+  }
+  .path.recommended .num {
+    color: white;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  }
+  .path h3 { margin: 0 0 4px; font-size: 17px; }
+  .meta {
+    display: inline-block; font-size: 11px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px;
+  }
+  .path p { margin: 8px 0 12px; color: var(--muted); font-size: 14px; }
+  .path ol { margin: 0; padding-left: 22px; color: var(--text); font-size: 14px; }
+  .path ol li { margin-bottom: 6px; }
+  code {
+    background: var(--panel-2); padding: 2px 7px; border-radius: 4px;
+    font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, monospace;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 18px; border-radius: 8px; font-size: 14px; font-weight: 500;
+    text-decoration: none; border: 0; cursor: pointer; transition: transform 0.1s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: white; box-shadow: 0 6px 24px -10px rgba(139, 92, 246, 0.7);
+  }
+  .btn.secondary {
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn + .btn { margin-left: 8px; }
+
+  .callout {
+    background: rgba(251, 191, 36, 0.08);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    color: var(--warn); padding: 14px 18px; border-radius: 10px;
+    font-size: 13.5px; margin-bottom: 28px;
+  }
+  .callout b { color: var(--warn); }
+  .callout a { color: var(--warn); text-decoration: underline; }
+
+  .diagram {
+    background: var(--panel-2); border-radius: 8px; padding: 14px 16px;
+    font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px;
+    color: var(--muted); line-height: 1.7; overflow-x: auto;
+  }
+  .diagram b { color: var(--text); font-weight: 600; }
+  details { margin-top: 10px; }
+  details summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+  details summary:hover { color: var(--text); }
+  details div { padding: 10px 0 0 20px; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<nav>
+  <h1>RipplPredict: Connect Tableau</h1>
+  <div class="links">
+    <a href="/">Dashboard</a>
+    <a href="/predict">Predict</a>
+    <a href="/tableau" class="active">Tableau</a>
+    <a href="/docs">API</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <h2>Connect this project to Tableau</h2>
+  <p class="lead">
+    Three routes, ordered by how fast they get you on air. Everything points
+    at the same enriched table: the 58 UCI features plus <b>predicted_shares</b>,
+    <b>popular</b>, and the <b>3D PCA coordinates</b> (<code>pca_x</code>,
+    <code>pca_y</code>, <code>pca_z</code>) so you can rebuild the 3D scatter
+    inside Tableau itself.
+  </p>
+
+  <div class="callout">
+    <b>Using Tableau Public on the web (public.tableau.com)?</b>
+    The web version only accepts <b>CSV / Excel</b> uploads. It does not
+    support Web Data Connectors. Use <b>Path 1</b> below. WDC requires the
+    <a href="https://public.tableau.com/en-us/s/download" target="_blank" rel="noopener">free Tableau Public Desktop app</a>
+    (Windows / Mac).
+  </div>
+
+  <!-- ---------- Path 1 ---------- -->
+  <div class="path recommended">
+    <div class="num">1</div>
+    <div>
+      <span class="badge-reco">RECOMMENDED · works for Tableau Public web</span>
+      <h3>Download CSV → drop onto Tableau Public</h3>
+      <span class="meta">~10&nbsp;MB · 10,000 articles · 71 columns</span>
+      <p>The CSV is freshly generated from the running model each time you
+         hit the button. It already has the predictions and the 3D PCA
+         projection baked in.</p>
+      <a class="btn primary" href="/api/tableau/data.csv" download="ripplpredict_dataset.csv">
+        ⬇ Download tableau_dataset.csv
+      </a>
+      <a class="btn secondary" href="/api/tableau/data.csv?limit=100" download="ripplpredict_sample.csv">
+        Sample (100 rows)
+      </a>
+      <details>
+        <summary>Then what?</summary>
+        <div>
+          1. Open <a href="https://public.tableau.com/app/discover" target="_blank" rel="noopener">public.tableau.com</a>
+             (free account, sign in with Google) and click <b>Create</b>.<br>
+          2. <b>File → Connect to Data → Upload from Computer</b>, and drop the
+             CSV on the canvas.<br>
+          3. Suggested sheets (use the <b>channel</b> and <b>day_of_week</b>
+             columns, already decoded for you):
+          
+          <div class="diagram">
+             <b>3D-style scatter</b>   → Columns: pca_x · Rows: pca_y · Color & size: predicted_shares · Filter: popular<br>
+             <b>Channel leaderboard</b>→ Rows: channel · Columns: AVG(predicted_shares) · sorted desc<br>
+             <b>Weekend effect</b>     → Columns: day_of_week · Rows: AVG(popular) · highlight Sat/Sun<br>
+             <b>Driver bubbles</b>     → Packed-bubble of num_imgs / num_videos / num_hrefs sized by AVG(predicted_shares)<br>
+             <b>Predicted vs actual</b>→ Columns: shares · Rows: predicted_shares · add 45° reference line
+          </div>
+          4. Publish (cloud icon top-right). Copy the share URL and either
+             (a) pass it as <code>?tableau=&lt;url&gt;</code> on the dashboard,
+             or (b) hard-code it in <code>app/static/dashboard.html</code>.
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- ---------- Path 2 ---------- -->
+  <div class="path">
+    <div class="num">2</div>
+    <div>
+      <h3>Web Data Connector (live pull)</h3>
+      <span class="meta">Requires Tableau Desktop or Tableau Public Desktop</span>
+      <p>Tableau re-fetches the dataset from the running API every time you
+         open the workbook. Great after retraining.</p>
+      <ol>
+        <li>In <b>Tableau Desktop</b>: <b>Connect → To a Server → Web Data Connector</b>.</li>
+        <li>Paste this URL: <code id="this-url">(loading…)</code></li>
+        <li>Click <b>Get the data</b> below. Tableau will call <code>/api/tableau/data</code>.</li>
+      </ol>
+      <button class="btn primary" id="submit-wdc">Get the data</button>
+      <details>
+        <summary>If WDC errors</summary>
+        <div>
+          The most common failure is that Tableau can't reach your local
+          API. If the WDC URL is <code>http://127.0.0.1:8000/tableau</code>,
+          Tableau must be running on the <em>same machine</em>. To serve
+          Tableau on another machine, run uvicorn with
+          <code>--host 0.0.0.0</code> and use your LAN IP, e.g.
+          <code>http://192.168.x.x:8000/tableau</code>.
+          <br><br>
+          Also check: <code>/api/tableau/schema</code> and
+          <code>/api/tableau/data?limit=5</code> should return JSON in your
+          browser. If they don't, the models aren't loaded, so run
+          <code>python -m ripplpredict.train</code>.
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- ---------- Path 3 ---------- -->
+  <div class="path">
+    <div class="num">3</div>
+    <div>
+      <h3>Native .hyper extract</h3>
+      <span class="meta">Tableau Desktop · fastest at large scale</span>
+      <p>A Tableau-native extract, no network or CSV parsing needed.</p>
+      <ol>
+        <li><code>pip install tableauhyperapi</code></li>
+        <li><code>python -m ripplpredict.export</code> writes <code>data/tableau_dataset.hyper</code>.</li>
+        <li>In Tableau Desktop: <b>File → Open</b> → select the <code>.hyper</code>.</li>
+      </ol>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ---------- Path 2: WDC plumbing ----------
+  (function () {
+    const connector = tableau.makeConnector();
+
+    connector.getSchema = function (schemaCallback) {
+      $.getJSON("/api/tableau/schema", function (resp) {
+        const cols = resp.columns.map(function (c) {
+          // Map our dtype strings to the Tableau data type enum.
+          const map = {
+            int: tableau.dataTypeEnum.int,
+            float: tableau.dataTypeEnum.float,
+            bool: tableau.dataTypeEnum.bool,
+            string: tableau.dataTypeEnum.string,
+          };
+          return { id: c.id, dataType: map[c.dtype] || tableau.dataTypeEnum.string };
+        });
+        schemaCallback([{
+          id: "onp_articles",
+          alias: "RipplPredict articles",
+          columns: cols,
+        }]);
+      });
+    };
+
+    connector.getData = function (table, doneCallback) {
+      $.getJSON("/api/tableau/data?limit=50000", function (resp) {
+        table.appendRows(resp.rows);
+        doneCallback();
+      });
+    };
+
+    tableau.registerConnector(connector);
+
+    $(document).ready(function () {
+      document.getElementById("this-url").textContent = window.location.href;
+      document.getElementById("submit-wdc").addEventListener("click", function () {
+        tableau.connectionName = "RipplPredict";
+        tableau.submit();
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>

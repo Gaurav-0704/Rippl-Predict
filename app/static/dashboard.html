@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RipplPredict: Dashboard</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<style>
+  :root {
+    --bg: #0a0d14;
+    --panel: #141823;
+    --panel-2: #1a1f2d;
+    --text: #e6e9ef;
+    --muted: #7a849a;
+    --accent: #5b8def;
+    --accent-2: #8b5cf6;
+    --good: #34d399;
+    --bad: #f87171;
+    --warn: #fbbf24;
+    --border: #222836;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  nav {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(10, 13, 20, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  nav h1 { margin: 0; font-size: 16px; font-weight: 600;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  nav .links a {
+    color: var(--muted); text-decoration: none; margin-left: 22px;
+    font-size: 13px; transition: color 0.15s;
+  }
+  nav .links a:hover { color: var(--text); }
+  nav .links a.active { color: var(--text); }
+
+  .wrap {
+    max-width: 1400px; margin: 0 auto; padding: 28px;
+  }
+  h2 {
+    margin: 0 0 18px; font-size: 13px; font-weight: 600;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .grid {
+    display: grid; gap: 20px;
+    grid-template-columns: repeat(12, 1fr);
+    margin-bottom: 20px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card.span-12 { grid-column: span 12; }
+  .card.span-8  { grid-column: span 8; }
+  .card.span-6  { grid-column: span 6; }
+  .card.span-4  { grid-column: span 4; }
+  .card.span-3  { grid-column: span 3; }
+  @media (max-width: 1100px) {
+    .card.span-8, .card.span-6, .card.span-4, .card.span-3 { grid-column: span 12; }
+  }
+
+  .kpi { display: flex; flex-direction: column; gap: 6px; }
+  .kpi .label { font-size: 12px; color: var(--muted); text-transform: uppercase;
+                letter-spacing: 0.08em; }
+  .kpi .value { font-size: 30px; font-weight: 600;
+                font-family: ui-monospace, SFMono-Regular, monospace; }
+  .kpi .delta { font-size: 12px; color: var(--muted); }
+  .chart { width: 100%; height: 360px; }
+  .chart-lg { width: 100%; height: 520px; }
+  .loading { color: var(--muted); font-size: 13px; padding: 30px; text-align: center; }
+  .tableau-embed iframe { width: 100%; height: 700px; border: 0; border-radius: 8px; }
+  .tableau-placeholder {
+    background: var(--panel-2); border: 1px dashed var(--border);
+    padding: 40px; border-radius: 8px; text-align: center; color: var(--muted);
+  }
+  .tableau-placeholder code {
+    background: var(--bg); padding: 2px 8px; border-radius: 4px; color: var(--text);
+  }
+  .pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 500; margin-left: 8px;
+    background: rgba(91, 141, 239, 0.15); color: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <h1>RipplPredict: Dashboard</h1>
+  <div class="links">
+    <a href="/" class="active">Dashboard</a>
+    <a href="/predict">Predict</a>
+    <a href="/tableau">Tableau</a>
+    <a href="/docs">API</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <!-- Try-it-live strip -->
+  <div class="grid">
+    <div class="card span-12" style="background: linear-gradient(135deg, rgba(91,141,239,0.08), rgba(139,92,246,0.08));
+           border: 1px solid rgba(91,141,239,0.25);">
+      <div style="display:flex; gap:24px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+        <div>
+          <div style="font-size: 13px; color: var(--muted); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:4px;">
+            Try it with a worked example
+          </div>
+          <div style="font-size:17px;">
+            A <b>10-word tech article</b>, 700 words long, 12 links, posted on a weekday →
+            <b id="example-prediction" style="font-family:ui-monospace,monospace;">computing…</b>
+          </div>
+          <div style="font-size:12px; color: var(--muted); margin-top:6px;" id="example-detail">
+            P(popular) <span id="example-prob">—</span> · predicted shares <span id="example-shares">—</span>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <a href="/predict?example=1"
+             style="padding:11px 18px; border-radius:8px; text-decoration:none; font-size:14px; font-weight:500;
+                    background: linear-gradient(135deg, var(--accent), var(--accent-2)); color:white;">
+            Open in Predict →
+          </a>
+          <a href="/predict?url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FOnline_news_popularity"
+             style="padding:11px 18px; border-radius:8px; text-decoration:none; font-size:14px;
+                    background: var(--panel-2); color:var(--text); border:1px solid var(--border);">
+            Try a live URL
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI row -->
+  <div class="grid" id="kpi-row">
+    <div class="card span-3 kpi"><div class="label">Articles analysed</div>
+      <div class="value" id="kpi-rows">—</div>
+      <div class="delta">Cleaned rows from training set</div></div>
+    <div class="card span-3 kpi"><div class="label">Features</div>
+      <div class="value" id="kpi-features">—</div>
+      <div class="delta">58 canonical + 5 engineered</div></div>
+    <div class="card span-3 kpi"><div class="label">ROC-AUC</div>
+      <div class="value" id="kpi-auc">—</div>
+      <div class="delta" id="kpi-auc-model">Best classifier</div></div>
+    <div class="card span-3 kpi"><div class="label">Regression R²</div>
+      <div class="value" id="kpi-r2">—</div>
+      <div class="delta" id="kpi-r2-model">Best regressor</div></div>
+  </div>
+
+  <!-- 3D PCA -->
+  <div class="grid">
+    <div class="card span-8">
+      <h2>3D PCA projection of articles <span class="pill" id="pca-var">—</span></h2>
+      <div class="chart-lg" id="plot-3d"><div class="loading">Loading 3D embedding…</div></div>
+    </div>
+    <div class="card span-4">
+      <h2>Global feature importance (SHAP / tree)</h2>
+      <div class="chart-lg" id="plot-importance"><div class="loading">…</div></div>
+    </div>
+  </div>
+
+  <!-- ROC / PR / pred-vs-actual -->
+  <div class="grid">
+    <div class="card span-4">
+      <h2>ROC curve</h2>
+      <div class="chart" id="plot-roc"><div class="loading">…</div></div>
+    </div>
+    <div class="card span-4">
+      <h2>Precision–recall</h2>
+      <div class="chart" id="plot-pr"><div class="loading">…</div></div>
+    </div>
+    <div class="card span-4">
+      <h2>Predicted vs actual shares (log scale)</h2>
+      <div class="chart" id="plot-pva"><div class="loading">…</div></div>
+    </div>
+  </div>
+
+  <!-- Correlation and model comparison -->
+  <div class="grid">
+    <div class="card span-6">
+      <h2>Top features correlated with shares</h2>
+      <div class="chart" id="plot-corr"><div class="loading">…</div></div>
+    </div>
+    <div class="card span-6">
+      <h2>Model comparison (validation split)</h2>
+      <div class="chart" id="plot-models"><div class="loading">…</div></div>
+    </div>
+  </div>
+
+  <!-- Tableau embed -->
+  <div class="grid">
+    <div class="card span-12">
+      <h2>Tableau Public dashboard <span class="pill">BI surface</span></h2>
+      <div id="tableau-container">
+        <div class="tableau-placeholder">
+          <div style="font-size:16px; color:var(--text); margin-bottom:12px;">
+            <b>Build a Tableau Public dashboard in 3 minutes</b>
+          </div>
+          <div style="color:var(--muted); margin-bottom:20px;">
+            Download the enriched dataset (features + predictions + 3D PCA) and drop it onto <a href="https://public.tableau.com/app/discover" target="_blank" rel="noopener" style="color:var(--accent); text-decoration:none;">Tableau Public</a>.
+            All the heavy lifting is already in the CSV.
+          </div>
+          <a href="/api/tableau/data.csv" download="ripplpredict_dataset.csv"
+             style="display:inline-block; padding:12px 22px; border-radius:8px; text-decoration:none;
+                    background: linear-gradient(135deg, var(--accent), var(--accent-2)); color:white; font-weight:500;">
+            ⬇ Download CSV (10k rows · 71 cols)
+          </a>
+          <a href="/tableau" style="display:inline-block; padding:12px 22px; margin-left:8px; border-radius:8px;
+                    background:var(--panel); color:var(--text); text-decoration:none; border:1px solid var(--border);">
+            Full Tableau guide →
+          </a>
+          <div style="margin-top:18px; font-size:12px; color:var(--muted);">
+            Once you've published a workbook, pass its embed URL here:
+            <code style="background:var(--bg); padding:2px 6px; border-radius:4px;">/dashboard?tableau=&lt;url&gt;</code>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PLOT_CONFIG = { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["lasso2d", "select2d"] };
+const BASE_LAYOUT = {
+  paper_bgcolor: "rgba(0,0,0,0)",
+  plot_bgcolor: "rgba(0,0,0,0)",
+  font: { color: "#e6e9ef", family: "-apple-system, Segoe UI, Roboto, sans-serif", size: 12 },
+  margin: { l: 50, r: 20, t: 24, b: 40 },
+  xaxis: { gridcolor: "#222836", zerolinecolor: "#222836" },
+  yaxis: { gridcolor: "#222836", zerolinecolor: "#222836" },
+};
+
+function fmtPct(x) { return (x*100).toFixed(1) + "%"; }
+function fmtNum(x) { return (x||0).toLocaleString(); }
+
+async function loadData() {
+  const r = await fetch("/dashboard/data");
+  if (!r.ok) throw new Error("Dashboard data fetch failed: " + r.status);
+  return r.json();
+}
+
+function renderKPIs(d) {
+  const mc = d.model_comparison || {};
+  document.getElementById("kpi-rows").textContent = fmtNum(mc.n_rows);
+  document.getElementById("kpi-features").textContent = mc.n_features || "—";
+  const cls = mc.classification?.results?.[mc.classification?.best_model] || {};
+  const reg = mc.regression?.results?.[mc.regression?.best_model] || {};
+  document.getElementById("kpi-auc").textContent = (cls.roc_auc ?? "—").toString();
+  document.getElementById("kpi-auc-model").textContent = mc.classification?.best_model || "";
+  document.getElementById("kpi-r2").textContent = (reg.r2_log_shares ?? "—").toString();
+  document.getElementById("kpi-r2-model").textContent = mc.regression?.best_model || "";
+}
+
+function render3D(d) {
+  const emb = d.embedding;
+  if (!emb || !emb.points || emb.points.length === 0) {
+    document.getElementById("plot-3d").innerHTML =
+      '<div class="loading">Embedding unavailable. Run <code>python -m ripplpredict.train</code>.</div>';
+    return;
+  }
+  const pts = emb.points;
+  const trace = {
+    type: "scatter3d", mode: "markers",
+    x: pts.map(p=>p.x), y: pts.map(p=>p.y), z: pts.map(p=>p.z),
+    text: pts.map(p=>`Actual: ${p.shares.toLocaleString()}<br>Predicted: ${p.predicted_shares.toLocaleString()}`),
+    hovertemplate: "%{text}<extra></extra>",
+    marker: {
+      size: 3,
+      color: pts.map(p=>Math.log1p(p.predicted_shares)),
+      colorscale: "Plasma",
+      opacity: 0.75,
+      colorbar: { title: "log(predicted shares)", thickness: 12, len: 0.6 },
+    },
+  };
+  const layout = {
+    ...BASE_LAYOUT,
+    margin: { l: 0, r: 0, t: 10, b: 0 },
+    scene: {
+      xaxis: { title: "PC 1", backgroundcolor: "rgba(0,0,0,0)", gridcolor: "#222836", color: "#e6e9ef" },
+      yaxis: { title: "PC 2", backgroundcolor: "rgba(0,0,0,0)", gridcolor: "#222836", color: "#e6e9ef" },
+      zaxis: { title: "PC 3", backgroundcolor: "rgba(0,0,0,0)", gridcolor: "#222836", color: "#e6e9ef" },
+      camera: { eye: { x: 1.6, y: 1.4, z: 1.1 } },
+    },
+  };
+  Plotly.newPlot("plot-3d", [trace], layout, PLOT_CONFIG);
+  const v = emb.explained_variance_ratio || [];
+  if (v.length) {
+    const totalVar = v.reduce((a, b) => a + b, 0);
+    document.getElementById("pca-var").textContent = `explains ${fmtPct(totalVar)} variance`;
+  }
+}
+
+function renderImportance(d) {
+  const imp = d.importance?.features || [];
+  const top = imp.slice(0, 15).reverse();
+  const trace = {
+    type: "bar", orientation: "h",
+    x: top.map(f=>f.importance),
+    y: top.map(f=>f.feature),
+    marker: { color: top.map((_, i) => `rgba(91,141,239,${0.3 + 0.7*i/top.length})`) },
+  };
+  const layout = {
+    ...BASE_LAYOUT,
+    margin: { l: 170, r: 20, t: 10, b: 40 },
+    xaxis: { ...BASE_LAYOUT.xaxis, title: "mean |SHAP|" },
+  };
+  Plotly.newPlot("plot-importance", [trace], layout, PLOT_CONFIG);
+}
+
+function renderROC(d) {
+  if (!d.roc) { document.getElementById("plot-roc").innerHTML = '<div class="loading">Train to populate.</div>'; return; }
+  const trace = { x: d.roc.x, y: d.roc.y, mode: "lines", line: { color: "#5b8def", width: 3 }, name: `AUC = ${d.roc.auc}` };
+  const diag = { x: [0,1], y: [0,1], mode: "lines", line: { color: "#555", dash: "dot", width: 1 }, showlegend: false };
+  const layout = { ...BASE_LAYOUT,
+    xaxis: { ...BASE_LAYOUT.xaxis, title: "False positive rate", range: [0,1] },
+    yaxis: { ...BASE_LAYOUT.yaxis, title: "True positive rate", range: [0,1] },
+    annotations: [{ x: 0.6, y: 0.15, text: `AUC = <b>${d.roc.auc}</b>`, showarrow: false, font: { size: 14 } }],
+    showlegend: false,
+  };
+  Plotly.newPlot("plot-roc", [trace, diag], layout, PLOT_CONFIG);
+}
+
+function renderPR(d) {
+  if (!d.pr) { document.getElementById("plot-pr").innerHTML = '<div class="loading">…</div>'; return; }
+  const trace = { x: d.pr.x, y: d.pr.y, mode: "lines", line: { color: "#8b5cf6", width: 3 } };
+  const layout = { ...BASE_LAYOUT,
+    xaxis: { ...BASE_LAYOUT.xaxis, title: "Recall", range: [0,1] },
+    yaxis: { ...BASE_LAYOUT.yaxis, title: "Precision", range: [0,1] },
+    annotations: [{ x: 0.6, y: 0.15, text: `PR-AUC = <b>${d.pr.auc}</b>`, showarrow: false, font: { size: 14 } }],
+  };
+  Plotly.newPlot("plot-pr", [trace], layout, PLOT_CONFIG);
+}
+
+function renderPvA(d) {
+  const pts = d.pred_vs_actual || [];
+  if (!pts.length) { document.getElementById("plot-pva").innerHTML = '<div class="loading">…</div>'; return; }
+  const trace = {
+    x: pts.map(p => Math.log1p(p.actual)),
+    y: pts.map(p => Math.log1p(p.predicted)),
+    mode: "markers", type: "scatter",
+    marker: { size: 4, color: "#34d399", opacity: 0.5 },
+    hovertemplate: "log(actual+1)=%{x:.2f}<br>log(pred+1)=%{y:.2f}<extra></extra>",
+  };
+  const max = Math.max(...pts.map(p=>Math.max(Math.log1p(p.actual), Math.log1p(p.predicted))));
+  const diag = { x: [0,max], y: [0,max], mode: "lines", line: { color: "#888", dash: "dot" }, showlegend: false };
+  const layout = { ...BASE_LAYOUT,
+    xaxis: { ...BASE_LAYOUT.xaxis, title: "log(actual shares + 1)" },
+    yaxis: { ...BASE_LAYOUT.yaxis, title: "log(predicted shares + 1)" },
+    showlegend: false,
+  };
+  Plotly.newPlot("plot-pva", [trace, diag], layout, PLOT_CONFIG);
+}
+
+function renderCorr(d) {
+  const rows = d.correlation || [];
+  if (!rows.length) return;
+  const trace = {
+    type: "bar", orientation: "h",
+    x: rows.map(r=>r.correlation),
+    y: rows.map(r=>r.feature),
+    marker: { color: rows.map(r => r.correlation >= 0 ? "#34d399" : "#f87171") },
+  };
+  const layout = { ...BASE_LAYOUT,
+    margin: { l: 180, r: 20, t: 10, b: 40 },
+    xaxis: { ...BASE_LAYOUT.xaxis, title: "Pearson r with shares" },
+  };
+  Plotly.newPlot("plot-corr", [trace], layout, PLOT_CONFIG);
+}
+
+function renderModelComparison(d) {
+  const mc = d.model_comparison;
+  if (!mc) return;
+  const regModels = Object.keys(mc.regression?.results || {});
+  const clsModels = Object.keys(mc.classification?.results || {});
+  const r2 = regModels.map(k => mc.regression.results[k].r2_log_shares);
+  const auc = clsModels.map(k => mc.classification.results[k].roc_auc);
+  const traces = [
+    { x: regModels, y: r2, type: "bar", name: "Regression R²", marker: { color: "#5b8def" } },
+    { x: clsModels, y: auc, type: "bar", name: "Classifier ROC-AUC", marker: { color: "#8b5cf6" } },
+  ];
+  const layout = { ...BASE_LAYOUT, barmode: "group",
+    yaxis: { ...BASE_LAYOUT.yaxis, title: "Score" },
+    legend: { orientation: "h", y: 1.15 },
+  };
+  Plotly.newPlot("plot-models", traces, layout, PLOT_CONFIG);
+}
+
+// Worked-example prediction: ping /predict with a known-interesting feature
+// set so the visitor sees a real result before they touch anything.
+const EXAMPLE_FEATURES = {
+  n_tokens_title: 10, n_tokens_content: 700, num_hrefs: 12,
+  num_imgs: 3, num_videos: 0, num_keywords: 7, kw_avg_avg: 3200,
+  self_reference_avg_sharess: 6000, is_weekend: 0,
+  data_channel_is_tech: 1, data_channel_is_entertainment: 0,
+  data_channel_is_socmed: 0, data_channel_is_world: 0,
+  global_subjectivity: 0.45, global_sentiment_polarity: 0.12,
+  title_sentiment_polarity: 0.05,
+};
+async function renderExamplePrediction() {
+  const el = document.getElementById("example-prediction");
+  if (!el) return;
+  try {
+    const r = await fetch("/predict", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ features: EXAMPLE_FEATURES, explain: false }),
+    });
+    if (!r.ok) throw new Error(r.statusText);
+    const d = await r.json();
+    const popular = d.classification.popular;
+    const prob = (d.classification.popular_probability * 100).toFixed(1);
+    const shares = d.regression.predicted_shares.toLocaleString();
+    el.innerHTML = popular
+      ? `<span style="color:var(--good)">✓ Likely popular</span>`
+      : `<span style="color:var(--bad)">✗ Unlikely popular</span>`;
+    document.getElementById("example-prob").textContent = prob + "%";
+    document.getElementById("example-shares").textContent = shares;
+  } catch (e) {
+    el.textContent = "(prediction unavailable, run train first)";
+  }
+}
+
+function renderTableau() {
+  const params = new URLSearchParams(window.location.search);
+  const url = params.get("tableau");
+  if (!url) return;
+  const container = document.getElementById("tableau-container");
+  container.innerHTML = `
+    <div class="tableau-embed">
+      <iframe src="${url}" title="Tableau dashboard"></iframe>
+    </div>`;
+}
+
+(async () => {
+  try {
+    const d = await loadData();
+    renderKPIs(d);
+    render3D(d);
+    renderImportance(d);
+    renderROC(d);
+    renderPR(d);
+    renderPvA(d);
+    renderCorr(d);
+    renderModelComparison(d);
+    renderTableau();
+    renderExamplePrediction();
+  } catch (e) {
+    document.querySelector(".wrap").insertAdjacentHTML("afterbegin",
+      `<div class="card"><b style="color:var(--bad)">Error:</b> ${e.message}. Run <code>python -m ripplpredict.train</code>, then refresh.</div>`);
+  }
+})();
+</script>
+</body>
+</html>
