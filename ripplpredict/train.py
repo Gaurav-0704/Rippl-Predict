@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Gaurav Singh Thakur
-# All rights reserved. See LICENSE.
+# Licensed under the MIT License. See LICENSE.
 """Train three regressors and three classifiers, pick the best of each.
 
 Regressors: RandomForest, GradientBoosting, XGBoost.

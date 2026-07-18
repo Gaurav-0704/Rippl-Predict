@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Gaurav Singh Thakur
-# All rights reserved. See LICENSE.
+# Licensed under the MIT License. See LICENSE.
 """Serve the static HTML pages: dashboard (/), predict UI (/predict),
 and the Tableau connection hub (/tableau)."""
 

@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Gaurav Singh Thakur
-# All rights reserved. See LICENSE.
+# Licensed under the MIT License. See LICENSE.
 """Unit tests for preprocessing and feature engineering."""
 
 from __future__ import annotations

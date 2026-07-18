@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Gaurav Singh Thakur
-# All rights reserved. See LICENSE.
+# Licensed under the MIT License. See LICENSE.
 """FastAPI entry point for RipplPredict.
 
 All the routes live in app/routes/*. This file is only responsible for:

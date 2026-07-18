@@ -1,3 +1,3 @@
 # Copyright (c) 2026 Gaurav Singh Thakur
-# All rights reserved. See LICENSE.
+# Licensed under the MIT License. See LICENSE.
 """RipplPredict FastAPI app."""

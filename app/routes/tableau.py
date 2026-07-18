@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Gaurav Singh Thakur
-# All rights reserved. See LICENSE.
+# Licensed under the MIT License. See LICENSE.
 """Tableau-facing endpoints.
 
 /api/tableau/schema and /api/tableau/data feed the Web Data Connector

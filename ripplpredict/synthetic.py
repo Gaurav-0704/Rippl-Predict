@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Gaurav Singh Thakur
-# All rights reserved. See LICENSE.
+# Licensed under the MIT License. See LICENSE.
 """Fallback dataset with the exact UCI column layout.
 
 I use this when the real UCI file can't be downloaded, e.g. in CI runs

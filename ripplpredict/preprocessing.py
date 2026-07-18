@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Gaurav Singh Thakur
-# All rights reserved. See LICENSE.
+# Licensed under the MIT License. See LICENSE.
 """Load the raw CSV, clean it, and add a few derived features.
 
 Apart from load_dataset(), the functions here have no I/O. That makes

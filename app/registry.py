@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Gaurav Singh Thakur
-# All rights reserved. See LICENSE.
+# Licensed under the MIT License. See LICENSE.
 """In-memory cache for the trained models and derived payloads.
 
 Everything that is expensive to load or compute (joblib pickles, the

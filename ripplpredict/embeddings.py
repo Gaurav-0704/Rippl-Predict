@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Gaurav Singh Thakur
-# All rights reserved. See LICENSE.
+# Licensed under the MIT License. See LICENSE.
 """3D PCA of the training set for the dashboard.
 
 Fits PCA(3) on the standardised feature matrix and writes two files:

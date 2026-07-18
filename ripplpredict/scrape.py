@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Gaurav Singh Thakur
-# All rights reserved. See LICENSE.
+# Licensed under the MIT License. See LICENSE.
 """Fetch an article URL and compute the UCI features we can from raw HTML.
 
 Computable from the page alone:

@@ -5,12 +5,9 @@ explorer, and a Tableau export path.**
 
 By **Gaurav Singh Thakur** · Version 1.0.0 · April 2026
 
-> This repository is **source-available, not open source.** I have
-> published it on GitHub so recruiters, reviewers, and collaborators can
-> read the code. You may look at it and cite it. You may **not** copy
-> it, modify it, redistribute it, or use it in another project or product.
-> See [LICENSE](./LICENSE) for the full terms. If you have a use in mind,
-> open a GitHub issue to discuss a license.
+> This repository is **open source under the MIT License.** I have published
+> it on GitHub so recruiters, reviewers, and collaborators can read the code,
+> and so anyone can reuse it. See [LICENSE](./LICENSE) for the full terms.
 
 ---
 
@@ -516,7 +513,7 @@ word count, and keywords.
 ├── pyproject.toml             # ruff + pytest + project metadata
 ├── requirements.txt           # runtime dependencies
 ├── requirements-dev.txt       # tests and linting
-├── LICENSE                    # proprietary, view-only
+├── LICENSE                    # MIT
 ├── NOTICE
 ├── CHANGELOG.md
 └── README.md                  # this file
@@ -617,14 +614,15 @@ vars.
 
 ## License and citation
 
-RipplPredict is **proprietary** and **view-only**. In short:
+RipplPredict is released under the **MIT License**. In short:
 
-- You may **read** this code and **cite** it with attribution.
-- You may **not** copy, modify, redistribute, deploy, sublicense, or
-  use it to train another model.
+- You may use, copy, modify, redistribute, and deploy this code,
+  including commercially.
+- Keep the copyright and license notice in copies.
+- The software is provided as is, without warranty.
 
-The full terms are in [LICENSE](./LICENSE). For licensing enquiries,
-open a GitHub issue.
+The full terms are in [LICENSE](./LICENSE). Attribution is appreciated
+but not required beyond the license notice.
 
 The underlying dataset belongs to its authors:
 
@@ -645,6 +643,6 @@ etc.) remain under their own licenses.
 **Gaurav Singh Thakur.** This project started as a classroom exercise
 in regression and classification, and grew into the service you see
 here. If you want to discuss the code, have feedback on the approach,
-or want to license any of it for use, please open a GitHub issue.
+or want to build on it, please open a GitHub issue.
 
-© 2026 Gaurav Singh Thakur. All rights reserved.
+© 2026 Gaurav Singh Thakur. Released under the MIT License.

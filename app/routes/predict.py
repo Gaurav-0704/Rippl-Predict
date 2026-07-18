@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Gaurav Singh Thakur
-# All rights reserved. See LICENSE.
+# Licensed under the MIT License. See LICENSE.
 """Prediction endpoints: feature-dict and article-URL inputs.
 
 Missing features fall back to the training-set mean. Set `explain=true`

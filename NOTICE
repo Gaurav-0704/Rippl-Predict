@@ -1,12 +1,11 @@
-RipplPredict
-Copyright (c) 2026 Gaurav Singh Thakur. All rights reserved.
+﻿RipplPredict
+Copyright (c) 2026 Gaurav Singh Thakur
 
-This project is source-available, not open source.
-See LICENSE for the full terms.
+Licensed under the MIT License. See LICENSE.
 
 Training data: UCI Online News Popularity dataset (Fernandes, Vinagre
 & Cortez, 2015). Used under the terms of the UCI Machine Learning
-Repository.
+Repository. The dataset itself is not redistributed in this repository.
 
 Third-party libraries (see requirements.txt) remain under their own
 licenses.
