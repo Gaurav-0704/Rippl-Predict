@@ -25,7 +25,6 @@ import pandas as pd
 
 from .config import DATA_DIR, MODELS_DIR, POPULAR_THRESHOLD
 from .preprocessing import (
-    ALL_FEATURES,
     clean,
     engineer_features,
     feature_matrix,
@@ -118,14 +117,14 @@ def write_hyper(out: pd.DataFrame, path: Path = TABLEAU_HYPER) -> bool:
     """Write a Tableau Hyper extract. Returns True if successful."""
     try:
         from tableauhyperapi import (
-            HyperProcess,
-            Telemetry,
             Connection,
             CreateMode,
+            HyperProcess,
+            Inserter,
+            SqlType,
             TableDefinition,
             TableName,
-            SqlType,
-            Inserter,
+            Telemetry,
         )
     except Exception as e:
         print(
