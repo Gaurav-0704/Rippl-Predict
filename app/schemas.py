@@ -29,7 +29,9 @@ class PredictRequest(BaseModel):
 
 
 class PredictUrlRequest(BaseModel):
-    url: HttpUrl = Field(description="Article URL to scrape and score.")
+    url: HttpUrl = Field(
+        max_length=2048, description="Public http(s) article URL to scrape and score."
+    )
     explain: bool = Field(default=True)
 
 

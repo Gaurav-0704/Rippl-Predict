@@ -111,12 +111,19 @@ def predict(req: PredictRequest) -> PredictResponse:
 @router.post("/predict/url", response_model=PredictResponse)
 def predict_url(req: PredictUrlRequest) -> PredictResponse:
     _require_models()
-    try:
-        from ripplpredict.scrape import extract_features
+    from ripplpredict.safe_fetch import FetchError, UnsafeURLError
+    from ripplpredict.scrape import extract_features
 
+    try:
         scraped, meta = extract_features(str(req.url))
+    except UnsafeURLError as e:
+        raise HTTPException(status_code=400, detail=f"URL not allowed: {e}") from e
+    except (FetchError, ValueError) as e:
+        raise HTTPException(status_code=400, detail=f"Scrape failed: {e}") from e
     except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Scrape failed: {e}")
+        # Do not echo arbitrary exception text (it can leak internals).
+        log.exception("Unexpected error scraping URL")
+        raise HTTPException(status_code=400, detail="Scrape failed.") from e
 
     X, defaults = _fill_row(scraped)
     scored = _score(X, want_explain=req.explain)
