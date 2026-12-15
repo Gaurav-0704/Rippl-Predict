@@ -33,9 +33,10 @@ from datetime import datetime
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
-import requests
 from bs4 import BeautifulSoup
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+
+from .safe_fetch import safe_get
 
 # Small English stopword set. Inline instead of pulling in nltk data.
 STOPWORDS = {
@@ -162,16 +163,17 @@ def _polarity_stats(analyzer: SentimentIntensityAnalyzer, sentences: list[str]) 
 # ---------------------------------------------------------------------------
 # Public entry point
 # ---------------------------------------------------------------------------
-def extract_features(url: str, timeout: int = 15) -> tuple[dict[str, float], dict[str, str]]:
+def extract_features(url: str) -> tuple[dict[str, float], dict[str, str]]:
     """Fetch ``url`` and return (features_dict, metadata_dict).
 
     The features dict contains only fields we could compute from the page;
     the caller fills the rest from training-set means. The metadata dict has
     human-readable info about what was extracted, for the UI.
     """
-    resp = requests.get(url, timeout=timeout, headers={"User-Agent": _USER_AGENT})
-    resp.raise_for_status()
-    soup = BeautifulSoup(resp.text, "lxml")
+    # SSRF-safe fetch: public IPs only, pinned connection, re-validated
+    # redirects, size and time limits. See ripplpredict/safe_fetch.py.
+    _final_url, body, _ctype = safe_get(url, user_agent=_USER_AGENT)
+    soup = BeautifulSoup(body, "lxml")
 
     # --- Title & body text -------------------------------------------------
     title = (soup.title.text if soup.title else "").strip()

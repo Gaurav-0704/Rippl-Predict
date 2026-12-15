@@ -11,7 +11,6 @@ instance), I fall back to the tree's built-in feature_importances_.
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from typing import Any
 
 import joblib
@@ -52,7 +51,7 @@ def build_and_save(model_pipeline, X_train: pd.DataFrame, sample_size: int = 200
     # Run the data through every pipeline step except the final estimator
     scaled = bg.copy()
     final_estimator = model_pipeline
-    for name, step in model_pipeline.steps[:-1]:
+    for _name, step in model_pipeline.steps[:-1]:
         scaled = step.transform(scaled)
     final_estimator = model_pipeline.steps[-1][1]
 
@@ -65,27 +64,24 @@ def build_and_save(model_pipeline, X_train: pd.DataFrame, sample_size: int = 200
         try:
             explainer = shap.TreeExplainer(final_estimator, scaled_df)
             shap_values = explainer.shap_values(scaled_df)
-            # Binary classifier returns a list [class0, class1]; take class1
-            if isinstance(shap_values, list) and len(shap_values) == 2:
-                shap_values = shap_values[1]
+            shap_values = _positive_class(shap_values)
             mean_abs = np.mean(np.abs(shap_values), axis=0)
             global_importance = {
-                name: float(val) for name, val in zip(ALL_FEATURES, mean_abs)
+                name: float(val) for name, val in zip(ALL_FEATURES, mean_abs, strict=True)
             }
             joblib.dump(explainer, EXPLAINER_PATH)
         except Exception as e:  # pragma: no cover
             print(f"  SHAP failed ({e}); falling back to feature_importances_")
-            HAS_FITTED_SHAP = False
             if hasattr(final_estimator, "feature_importances_"):
                 imps = final_estimator.feature_importances_
                 global_importance = {
-                    name: float(val) for name, val in zip(ALL_FEATURES, imps)
+                    name: float(val) for name, val in zip(ALL_FEATURES, imps, strict=True)
                 }
     else:
         if hasattr(final_estimator, "feature_importances_"):
             imps = final_estimator.feature_importances_
             global_importance = {
-                name: float(val) for name, val in zip(ALL_FEATURES, imps)
+                name: float(val) for name, val in zip(ALL_FEATURES, imps, strict=True)
             }
 
     # Sort by importance descending and save
@@ -104,6 +100,24 @@ def build_and_save(model_pipeline, X_train: pd.DataFrame, sample_size: int = 200
     )
 
 
+def _positive_class(shap_values: Any) -> np.ndarray:
+    """Return SHAP values as (n_samples, n_features) for the positive class.
+
+    Depending on the shap version and estimator, binary classifiers return a
+    list ``[class0, class1]`` or a 3D array ``(n, features, 2)``. Regressors
+    and GBMs return ``(n, features)``. Flattening the 3D case would silently
+    interleave the two classes, so normalise it explicitly.
+    """
+    if isinstance(shap_values, list) and len(shap_values) == 2:
+        shap_values = shap_values[1]
+    arr = np.asarray(shap_values)
+    if arr.ndim == 3:
+        arr = arr[..., 1]
+    if arr.ndim == 1:
+        arr = arr.reshape(1, -1)
+    return arr
+
+
 # ---------------------------------------------------------------------------
 # Inference-time explanation for a single input row
 # ---------------------------------------------------------------------------
@@ -116,7 +130,7 @@ def explain_row(model_pipeline, x_row: pd.DataFrame) -> dict[str, Any]:
     """
     # Transform through scaler(s)
     scaled = x_row.copy()
-    for name, step in model_pipeline.steps[:-1]:
+    for _name, step in model_pipeline.steps[:-1]:
         scaled = step.transform(scaled)
     scaled_df = pd.DataFrame(scaled, columns=ALL_FEATURES)
 
@@ -135,10 +149,7 @@ def explain_row(model_pipeline, x_row: pd.DataFrame) -> dict[str, Any]:
     else:
         explainer = joblib.load(EXPLAINER_PATH)
         sv = explainer.shap_values(scaled_df)
-        # For classifier: pick class 1 contributions
-        if isinstance(sv, list) and len(sv) == 2:
-            sv = sv[1]
-        shap_values = np.asarray(sv).reshape(-1)
+        shap_values = _positive_class(sv)[0]
         try:
             base_value = float(
                 explainer.expected_value
@@ -151,7 +162,7 @@ def explain_row(model_pipeline, x_row: pd.DataFrame) -> dict[str, Any]:
     items = sorted(
         (
             {"feature": name, "value": float(x_row.iloc[0][name]), "shap": float(s)}
-            for name, s in zip(ALL_FEATURES, shap_values)
+            for name, s in zip(ALL_FEATURES, shap_values, strict=True)
         ),
         key=lambda it: -abs(it["shap"]),
     )

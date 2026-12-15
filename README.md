@@ -531,13 +531,14 @@ git-ignored. Rebuild them with `ripplpredict.train` and
 pytest -v
 ```
 
-Twenty-one tests cover:
+65 tests cover:
 
 - Synthetic-data schema (matches the canonical UCI columns).
 - Cleaning (drops empty articles, drops NaNs, coerces types).
 - Feature engineering (all five engineered columns appear, values are
   in sensible ranges).
 - Feature-matrix column ordering.
+- SHAP output normalised to the positive class (3D RandomForest case).
 - Target derivation (regression target is `log1p(shares)`, classification
   target matches the 1,400 threshold).
 - `/health`, `/metrics`, `/features`.
@@ -547,8 +548,13 @@ Twenty-one tests cover:
 - `/tableau`, `/api/tableau/schema`, `/api/tableau/data.csv`.
 - Root `/` serves the dashboard, `/predict` serves the predict UI.
 - CSV button appears on the Tableau hub.
+- URL scoring safety (`tests/test_safe_fetch.py`): non-http(s) schemes,
+  credentials, non-default ports, private/loopback/link-local/metadata
+  IPs (including IPv4-mapped IPv6), hostnames that resolve to private
+  IPs, redirects to private hosts, redirect loops, oversized and
+  non-HTML responses. No test touches the network.
 
-Full run takes about 5 seconds after the first model load.
+Full run takes about 10 seconds after the first model load.
 
 ---
 
@@ -592,8 +598,13 @@ vars.
 
 ## Honest limitations
 
-- ROC-AUC on the real UCI dataset sits around 0.68–0.73, which matches
-  the original paper. It is not a solved problem. What goes viral
+- **Model quality on the real data is not verified in this repo.** I
+  expect ROC-AUC of roughly 0.68–0.73 on the UCI dataset, in line with
+  the original paper, but no trained model or `metrics.json` from a
+  real-data run is committed, and CI trains on synthetic data only.
+  To check it yourself, run `python -m ripplpredict.train` on the real
+  CSV and read `models/metrics.json`. Either way, it is not a solved
+  problem. What goes viral
   depends on many factors that never enter the feature set: author
   reputation, publication timing, media picking up the story, social
   graph effects. The model captures content-side signal and little else.
@@ -605,6 +616,11 @@ vars.
   them. Retrain after any sklearn upgrade.
 - The synthetic dataset in `ripplpredict/synthetic.py` is for CI only.
   Models trained on it will not match paper benchmarks.
+- `POST /predict/url` fetches a URL you supply. It only fetches public
+  `http`/`https` addresses on ports 80/443, re-checks every redirect,
+  pins the connection to the vetted IP (so DNS rebinding cannot swap it),
+  and caps size (2 MiB) and time (20 s). See `ripplpredict/safe_fetch.py`.
+  It does **not** respect `HTTP(S)_PROXY`, by design.
 - This project is not optimised for a live, commercial prediction
   service. There is no rate limiting, no auth, no horizontal scaling
   config, no model-registry versioning. It is a portfolio project that

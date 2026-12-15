@@ -72,3 +72,17 @@ def test_make_targets_shapes_and_values(df):
     pd.testing.assert_series_equal(
         y_cls.reset_index(drop=True), expected.reset_index(drop=True), check_names=False
     )
+
+
+def test_shap_output_normalised_to_positive_class():
+    """shap>=0.45 returns (n, features, 2) for RandomForest classifiers."""
+    import numpy as np
+
+    from ripplpredict.explain import _positive_class
+
+    three_d = np.stack([np.zeros((2, 4)), np.ones((2, 4))], axis=-1)
+    assert _positive_class(three_d).shape == (2, 4)
+    assert (_positive_class(three_d) == 1).all()
+    as_list = [np.zeros((2, 4)), np.full((2, 4), 2.0)]
+    assert (_positive_class(as_list) == 2).all()
+    assert _positive_class(np.arange(4.0)).shape == (1, 4)

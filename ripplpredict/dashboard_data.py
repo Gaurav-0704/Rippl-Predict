@@ -18,11 +18,9 @@ The payload has these keys:
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import joblib
 import numpy as np
-import pandas as pd
 from sklearn.metrics import precision_recall_curve, roc_curve
 
 from .config import (
@@ -30,7 +28,6 @@ from .config import (
     METRICS_PATH,
     MODEL_CLS_PATH,
     MODEL_REG_PATH,
-    MODELS_DIR,
     POPULAR_THRESHOLD,
 )
 from .embeddings import load_embedding
