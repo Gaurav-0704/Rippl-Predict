@@ -4,7 +4,7 @@ version = "1.0.0"
 description = "Article popularity prediction with SHAP, 3D PCA, and Tableau export."
 authors = [{ name = "Gaurav Singh Thakur" }]
 requires-python = ">=3.10"
-license = { text = "Proprietary - See LICENSE" }
+license = { text = "MIT" }
 readme = "README.md"
 
 [tool.ruff]
